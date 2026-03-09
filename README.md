@@ -1,48 +1,49 @@
-# Тестирование API учебного сервиса Яндекс Самокат
+# Scooter API Tests
 
-## Описание
-Этот проект направлен на тестирование API учебного сервиса Яндекс Самокат. Документация API доступна по следующей ссылке: [Документация API](https://qa-scooter.praktikum-services.ru/docs/).
+API tests for the Scooter orders service (https://qa-scooter.praktikum-services.ru/).  
+Uses **Page Object Model** for API: base client, courier client, order client.
 
+## Setup
 
-## Используемые технологии
-- **Python**: Язык программирования, используемый для написания тестов.
-- **Pytest**: Фреймворк для написания и организации тестов.
-- **Requests**: Библиотека для выполнения HTTP-запросов к API.
-- **Allure**: Инструмент для генерации детализированных и интерактивных отчетов о тестировании.
+```bash
+python -m venv venv
+source venv/bin/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+```
 
-## Тестируемые функции
-1. **Управление курьерами**
-   - Создание курьера.
-   - Авторизация курьера.
-   - Проверка обработки ошибок для некорректных или отсутствующих данных.
+## Run tests
 
-2. **Управление заказами**
-   - Создание заказа с различными параметрами.
-   - Проверка ответа API для разных сценариев.
-   - Проверка наличия обязательных полей в ответе.
+```bash
+pytest tests/ -v --alluredir=allure-results
+```
 
-3. **Список заказов**
-   - Получение списка заказов.
-   - Проверка корректности данных в ответе.
+## Allure report
 
-## Установка и настройка
-1. Склонируйте репозиторий:
-   ```bash
-   git clone https://github.com/your-repo/yandex-scooter-api-tests.git
-   cd yandex-scooter-api-tests
-   ```
+1. Run tests (they write results to `allure-results/`).
+2. Generate and open report:
 
-2. Создайте и активируйте виртуальное окружение:
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # Для Linux/Mac
-   venv\Scripts\activate     # Для Windows
-   ```
+```bash
+allure generate allure-results -o allure-report --clean
+allure open allure-report
+```
 
-3. Установите необходимые зависимости:
-   ```bash
-   pip install -r requirements.txt
-   ```
+Or serve from results without saving report:
 
-4. Установите Allure для генерации отчетов (если еще не установлен):
-   - [Руководство по установке](https://docs.qameta.io/allure/#_get_started)
+```bash
+allure serve allure-results
+```
+
+(Requires [Allure Commandline](https://docs.qameta.io/allure/#_installing_a_commandline).)
+
+## Structure
+
+- **config.py** — base URL
+- **api/** — POM API clients: `BaseAPI`, `CourierAPI`, `OrderAPI`
+- **helpers/** — `register_new_courier_and_return_login_password()` for test data
+- **tests/** — test classes per endpoint:
+  - `test_create_courier.py` — POST /api/v1/courier
+  - `test_courier_login.py` — POST /api/v1/courier/login
+  - `test_create_order.py` — POST /api/v1/orders (parameterized by color)
+  - `test_orders_list.py` — GET /api/v1/orders
+
+Test data is created before tests and removed after (courier cleanup via login + delete).
