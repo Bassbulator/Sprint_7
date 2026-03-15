@@ -4,7 +4,7 @@ import string
 
 import requests
 
-from config import BASE_URL
+from config import BASE_URL, CREATE_PATH
 
 
 def generate_random_string(length):
@@ -25,7 +25,7 @@ def register_new_courier_and_return_login_password():
         "firstName": first_name
     }
 
-    response = requests.post(f"{BASE_URL}/api/v1/courier", data=payload)
+    response = requests.post(f"{BASE_URL}{CREATE_PATH}", data=payload)
 
     if response.status_code == 201:
         login_pass.append(login)

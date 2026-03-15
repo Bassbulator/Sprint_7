@@ -1,10 +1,9 @@
 from api.base_api import BaseAPI
+from config import ORDERS_PATH
 
 
 class OrderAPI(BaseAPI):
     #Класс для создания и получения списка заказов
-
-    ORDERS_PATH = "/api/v1/orders"
 
     def create_order(self, order_data):
         return self._post(self.ORDERS_PATH, json=order_data)

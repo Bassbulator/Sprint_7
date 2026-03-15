@@ -2,46 +2,46 @@ import allure
 import pytest
 
 from api.order_api import OrderAPI
+from test_data import (
+    ORDER_BOTH_COLORS_PAYLOAD,
+    ORDER_NO_COLOR_PAYLOAD,
+    ORDER_ONE_COLOR_IDS,
+    ORDER_ONE_COLOR_PAYLOADS,
+)
 
 
-def get_base_order_data():
-    return {
-        "firstName": "Naruto",
-        "lastName": "Uchiha",
-        "address": "Konoha, 142 apt.",
-        "metroStation": 4,
-        "phone": "+7 800 355 35 35",
-        "rentTime": 5,
-        "deliveryDate": "2020-06-06",
-        "comment": "Saske, come back to Konoha",
-    }
-
-
-@allure.feature("Orders")
-@allure.story("Create order")
+@allure.feature("Заказы")
+@allure.story("Создание заказа")
 class TestCreateOrder:
 
     @pytest.mark.parametrize(
-        "color",
-        [
-            ["BLACK"],
-            ["GREY"],
-            ["BLACK", "GREY"],
-            None,
-        ],
-        ids=["color_black", "color_grey", "color_both", "color_none"],
+        "order_data",
+        ORDER_ONE_COLOR_PAYLOADS,
+        ids=ORDER_ONE_COLOR_IDS,
     )
-    @allure.title("Проверка создания заказа с цветом: {color}")
-    def test_create_order_with_color_option(self, order_api, color):
-        order_data = get_base_order_data().copy()
-        if color is not None:
-            order_data["color"] = color
-
-        response = order_api.create_order(order_data)
-
-        assert response.status_code == 201, (
-            f"Expected 201, got {response.status_code}, body: {response.text}"
-        )
+    @allure.title("Создание заказа с одним цветом (BLACK или GREY): статус 201, в ответе есть track")
+    def test_create_order_with_one_color_returns_201_and_track(self, order_api, order_data):
+        with allure.step("Создание заказа с одним цветом"):
+            response = order_api.create_order(order_data)
         body = response.json()
-        assert "track" in body, f"Response must contain 'track', got: {body}"
-        assert body["track"] is not None
+        
+        assert response.status_code == 201
+        assert "track" in body and body["track"] is not None
+
+    @allure.title("Создание заказа с обоими цветами: статус 201, в ответе есть track")
+    def test_create_order_with_both_colors_returns_201_and_track(self, order_api):
+        with allure.step("Создание заказа с обоими цветами"):
+            response = order_api.create_order(ORDER_BOTH_COLORS_PAYLOAD)
+        body = response.json()
+        
+        assert response.status_code == 201
+        assert "track" in body and body["track"] is not None
+
+    @allure.title("Создание заказа без цвета (пустой массив): статус 201, в ответе есть track")
+    def test_create_order_without_color_returns_201_and_track(self, order_api):
+        with allure.step("Создание заказа без цвета"):
+            response = order_api.create_order(ORDER_NO_COLOR_PAYLOAD)
+        body = response.json()
+        
+        assert response.status_code == 201
+        assert "track" in body and body["track"] is not None

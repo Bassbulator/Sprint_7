@@ -1,11 +1,9 @@
 from api.base_api import BaseAPI
+from config import CREATE_PATH, LOGIN_PATH, DELETE_PATH
 
 
 class CourierAPI(BaseAPI):
     #Класс для создания, редактирования и удаления курьеров
-
-    CREATE_PATH = "/api/v1/courier"
-    LOGIN_PATH = "/api/v1/courier/login"
 
     def create_courier(self, login, password, first_name):
         payload = {
@@ -23,4 +21,7 @@ class CourierAPI(BaseAPI):
         return self._post(self.LOGIN_PATH, data=payload)
 
     def delete_courier(self, courier_id):
-        return self._delete(f"/api/v1/courier/{courier_id}")
+        payload = {
+            "courier_id": courier_id
+        }
+        return self._delete(self.DELETE_PATH, data=payload)
